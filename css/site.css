@@ -606,3 +606,4 @@ table.info.compact th, table.info.compact td { padding: 0.5rem 0.4rem; font-size
 .lb-prev { left: 0.25rem; top: 50%; transform: translateY(-50%); }
 .lb-next { right: 0.25rem; top: 50%; transform: translateY(-50%); }
 @media (max-width: 600px) { .lightbox { padding: 3rem 0.5rem; } .lb-prev, .lb-next { top: auto; bottom: 0.5rem; transform: none; } }
+.season-sub { margin: 1.25rem 0 0; }
