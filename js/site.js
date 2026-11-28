@@ -178,3 +178,46 @@
   }
   load(today);
 })();
+
+/* 写真一覧：クリックで拡大 */
+(function () {
+  var items = Array.prototype.slice.call(document.querySelectorAll('[data-zoom]'));
+  if (!items.length) return;
+  var box = document.createElement('div');
+  box.className = 'lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.setAttribute('aria-label', '写真の拡大表示');
+  box.hidden = true;
+  box.innerHTML = '<button type="button" class="lb-close" aria-label="閉じる">×</button>' +
+    '<button type="button" class="lb-prev" aria-label="前の写真">‹</button>' +
+    '<figure><img alt=""><figcaption></figcaption></figure>' +
+    '<button type="button" class="lb-next" aria-label="次の写真">›</button>';
+  document.body.appendChild(box);
+  var im = box.querySelector('img'), cap = box.querySelector('figcaption'), cur = 0, last = null;
+  function visible() { return items.filter(function (f) { return !f.hidden; }); }
+  function show(f) {
+    var src = f.querySelector('img');
+    im.src = src.currentSrc || src.src; im.alt = src.alt;
+    cap.textContent = f.querySelector('figcaption') ? f.querySelector('figcaption').textContent : '';
+    cur = visible().indexOf(f);
+  }
+  function open(f) { last = f; show(f); box.hidden = false; document.body.style.overflow = 'hidden'; box.querySelector('.lb-close').focus(); }
+  function close() { box.hidden = true; im.src = ''; document.body.style.overflow = ''; if (last) last.focus(); }
+  function step(d) { var v = visible(); if (!v.length) return; cur = (cur + d + v.length) % v.length; show(v[cur]); }
+  items.forEach(function (f) {
+    f.addEventListener('click', function () { open(f); });
+    f.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(f); } });
+  });
+  box.querySelector('.lb-close').addEventListener('click', close);
+  box.querySelector('.lb-prev').addEventListener('click', function () { step(-1); });
+  box.querySelector('.lb-next').addEventListener('click', function () { step(1); });
+  box.addEventListener('click', function (e) { if (e.target === box) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (box.hidden) return;
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
+  });
+  var sx = null;
+  box.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); sx = null; });
+})();
